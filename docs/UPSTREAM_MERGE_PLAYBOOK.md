@@ -1,5 +1,17 @@
 # Upstream merge playbook
 
+> **History rewrites, 2026-11.** Public history was rewritten to remove Plausible's
+> proprietary `extra/` and `assets/js/dashboard/extra/` trees, the committed
+> `.rerere-cache/` and credentials that upstream once committed. Commit ids changed.
+> Never fetch `plausible/analytics` directly into this repository: it shares no ids with
+> `main` and would re-import `extra/`. Always go through
+> `scripts/ops/upstream-merge.sh` (it runs `scripts/ops/filtered-upstream.sh`, the same
+> deterministic filter, on a clone of upstream; needs `pip install git-filter-repo==2.47.0`,
+> takes a few minutes). Do not edit the filter arguments or `scripts/ops/filter-replace.txt`:
+> any change alters commit ids and breaks the shared ancestry.
+> `docs/UPSTREAM_INTEGRATION_STATE.md` keeps the ORIGINAL upstream sha; the scripts map it.
+
+
 How to merge `plausible/analytics` into `qusto-ce` without re-deciding the same
 questions every time. DRIFT-01 Phase 1.
 
@@ -15,7 +27,10 @@ scripts/ops/upstream-merge.sh setup
 ```
 
 Enables `rerere` + `rerere.autoupdate`, adds the `upstream` remote, and loads the
-shared resolution cache from `.rerere-cache/` into `.git/rr-cache`.
+saved resolution cache into `.git/rr-cache`. The cache lives outside the repository,
+in `~/.local/share/qusto-ce/rerere-cache` (override with `RERERE_SHARED_CACHE`). Its
+entries are whole conflicted upstream files, so it is never committed here. Copy it
+privately to use it on another machine.
 
 `rerere.enabled` is **local config** — git cannot carry it in the repo, so every
 clone needs this once.
@@ -28,8 +43,7 @@ scripts/ops/upstream-merge.sh slice 2026-03-31  # prints the target commit
 git merge <target>                              # you run it, you see the conflicts
 # ...resolve per the table below...
 git commit                                      # rerere records postimages HERE
-scripts/ops/upstream-merge.sh save              # export to .rerere-cache/
-git add .rerere-cache && git commit -m "chore: record merge resolutions"
+scripts/ops/upstream-merge.sh save              # keep the resolutions, outside the repo
 ```
 
 **`save` after `git commit`, not before.** rerere writes the *preimage* when the
@@ -207,7 +221,7 @@ After a successful push-to-`main` deploy, GitHub Actions tags the deployed commi
 Verify a running beta1 image against source:
 
 ```sh
-TAG=v121-ce   # from qusto-ee .env CE_VERSION
+TAG=v121-ce   # the deploy counter tag of the running image (CE_VERSION)
 git fetch --tags origin
 git rev-parse "$TAG"
 # Optional on beta1: docker inspect qusto-ce-ee --format '{{.Config.Image}}'
@@ -225,7 +239,7 @@ every future merge, silently. So:
   because it is convenient.
 - `upstream-merge.sh slice` deliberately does **not** run the merge for you.
 - If a resolution turns out to be wrong, delete its directory from
-  `.rerere-cache/` and re-resolve; otherwise it outlives the mistake.
+  the saved cache and `.git/rr-cache` and re-resolve; otherwise it outlives the mistake.
 
 ## Cadence
 

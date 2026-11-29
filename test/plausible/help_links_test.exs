@@ -39,7 +39,9 @@ defmodule Plausible.HelpLinksTest do
     assert Enum.filter(source_files(), &(File.read!(&1) =~ "docs.qusto.io")) == []
   end
 
-  defp source_files, do: Path.wildcard("{lib,assets/js}/**/*.{ex,heex,eex,ts,tsx,js}")
+  defp source_files do
+    Enum.flat_map(["lib", "assets/js"], &Path.wildcard(&1 <> "/**/*.{ex,heex,eex,ts,tsx,js}"))
+  end
 
   # the anchors GitHub generates for markdown headings
   defp anchors(path) do

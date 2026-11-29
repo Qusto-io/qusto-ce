@@ -4,10 +4,10 @@
 
 The script served by a Qusto instance is started through `window.qusto`:
 
-| Plausible | Qusto |
-|---|---|
-| `plausible.init()` | `qusto.init()` |
-| `plausible('Signup')` | `qusto('Signup')` |
+| Plausible                       | Qusto                       |
+| ------------------------------- | --------------------------- |
+| `plausible.init()`              | `qusto.init()`              |
+| `plausible('Signup')`           | `qusto('Signup')`           |
 | `localStorage.plausible_ignore` | `localStorage.qusto_ignore` |
 
 Copy the snippet from your instance's installation page. Tagged elements may use either

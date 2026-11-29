@@ -129,7 +129,7 @@ defmodule Plausible.MixProject do
       {:opentelemetry_cowboy, "~> 1.0"},
       # # https://github.com/open-telemetry/opentelemetry-erlang-contrib/issues/428
       {:opentelemetry_semantic_conventions, "~> 1.27", override: true},
-      {:phoenix, "~> 1.8.9"},
+      {:phoenix, "~> 1.8.17"},
       {:phoenix_view, "~> 2.0"},
       {:phoenix_ecto, "~> 4.5"},
       {:phoenix_html, "~> 4.1"},
@@ -140,6 +140,9 @@ defmodule Plausible.MixProject do
       {:plug, "~> 1.13", override: true},
       {:prima, "~> 0.2.6"},
       {:plug_cowboy, "~> 2.3"},
+      # paginator pins plug_crypto 1.2, which lacks the fix for CVE-2026-105963;
+      # phoenix 1.8.17 also needs 2.2
+      {:plug_crypto, "~> 2.2", override: true},
       {:polymorphic_embed, "~> 5.0"},
       {:postgrex, ">= 0.22.2"},
       {:prom_ex, "~> 1.8"},

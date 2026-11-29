@@ -74,5 +74,10 @@
     "typescript": "^5.5.4",
     "typescript-eslint": "^8.29.0"
   },
-  "name": "assets"
+  "name": "assets",
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.5"
+    }
+  }
 }

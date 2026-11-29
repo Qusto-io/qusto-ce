@@ -9,17 +9,17 @@ export interface QustoConfig {
   domain: string
 
   /**
-   * The URL of the Qusto API endpoint. Defaults to https://qusto.io/api/event
-   * See proxying guide at https://qusto.io/docs/proxy/introduction
+   * The URL of your Qusto server's event endpoint,
+   * for example https://analytics.example.com/api/event
    */
-  endpoint?: string
+  endpoint: string
 
   /** Whether to automatically capture pageviews. Defaults to true. */
   autoCapturePageviews?: boolean
 
   /**
    * Whether the page uses hash based routing. Defaults to false.
-   * Read more at https://qusto.io/docs/hash-based-routing
+   * Read more at https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/hash-based-routing.md
    */
   hashBasedRouting?: boolean
 
@@ -66,7 +66,7 @@ export interface QustoConfig {
 export interface QustoEventOptions {
   /**
    * Custom properties to add to the event.
-   * Read more at https://qusto.io/docs/custom-props/introduction
+   * Read more at https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/custom-props/introduction.md
    */
   props?: CustomProperties
 
@@ -78,7 +78,7 @@ export interface QustoEventOptions {
 
   /**
    * Revenue data to add to the event.
-   * Read more at https://qusto.io/docs/ecommerce-revenue-tracking
+   * Read more at https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/ecommerce-revenue-tracking.md
    */
   revenue?: QustoEventRevenue
 

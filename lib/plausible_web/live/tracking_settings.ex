@@ -37,7 +37,7 @@ defmodule PlausibleWeb.Live.TrackingSettings do
     <div id="tracking-settings-main">
       <.flash_messages flash={@flash} />
 
-      <.tile docs={if ce?(), do: "plausible-script"}>
+      <.tile docs={if ce?(), do: "tracking-script"}>
         <:title>Tracking</:title>
         <:subtitle>Manage how Plausible collects data for this site.</:subtitle>
 
@@ -46,7 +46,7 @@ defmodule PlausibleWeb.Live.TrackingSettings do
             label={
               if @installation_status, do: "Site installation", else: "Installation instructions"
             }
-            docs="plausible-script"
+            docs="tracking-script"
           >
             <.status_indicator :if={@installation_status} status={@installation_status} />
             <.styled_link
@@ -102,23 +102,23 @@ defmodule PlausibleWeb.Live.TrackingSettings do
           >
             <.measurement label="Custom event tracking">
               <:icon><Heroicons.check_circle class="size-4.5" /></:icon>
-              <.learn_more href="https://docs.qusto.io/custom-event-goals" />
+              <.learn_more href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/custom-event-goals.md" />
             </.measurement>
             <.measurement label="404 error pages">
               <:icon><Icons.error_page_icon class="size-4.5" /></:icon>
-              <.learn_more href="https://docs.qusto.io/error-pages-tracking-404" />
+              <.learn_more href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/error-pages-tracking-404.md" />
             </.measurement>
             <.measurement label="Hashed page paths">
               <:icon><Heroicons.hashtag class="size-4.5" /></:icon>
-              <.learn_more href="https://docs.qusto.io/hash-based-routing" />
+              <.learn_more href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/hash-based-routing.md" />
             </.measurement>
             <.measurement label="Custom properties">
               <:icon><Icons.tag_icon class="size-4.5" /></:icon>
-              <.learn_more href="https://docs.qusto.io/custom-props/introduction" />
+              <.learn_more href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/custom-props/introduction.md" />
             </.measurement>
             <.measurement label="Ecommerce revenue">
               <:icon><Heroicons.shopping_cart class="size-4.5" /></:icon>
-              <.learn_more href="https://docs.qusto.io/ecommerce-revenue-tracking" />
+              <.learn_more href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/ecommerce-revenue-tracking.md" />
             </.measurement>
           </.settings_section>
         </.settings_rows>

@@ -70,7 +70,9 @@ defmodule PlausibleWeb.Live.TrackingSettingsTest do
       assert html =~ "Hashed page paths"
       assert html =~ "Custom properties"
       assert html =~ "Ecommerce revenue"
-      assert html =~ "https://docs.qusto.io/ecommerce-revenue-tracking"
+
+      assert html =~
+               "https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/ecommerce-revenue-tracking.md"
     end
 
     test "links to the installation review flow", %{conn: conn, site: site} do
@@ -108,7 +110,7 @@ defmodule PlausibleWeb.Live.TrackingSettingsTest do
 
       assert html =~ "Installation instructions"
       refute html =~ "Site installation"
-      assert html =~ "https://docs.qusto.io/plausible-script"
+      assert html =~ "https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/tracking-script.md"
       assert html =~ "Review"
     end
   end

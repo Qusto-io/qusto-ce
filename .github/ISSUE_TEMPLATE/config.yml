@@ -9,7 +9,7 @@ contact_links:
     about: Ask questions, share ideas, and connect with the community
 
   - name: 📖 Documentation
-    url: https://docs.qusto.io
+    url: https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/README.md
     about: Find guides, tutorials, and API documentation
 
   - name: ☁️ Qusto Cloud Support

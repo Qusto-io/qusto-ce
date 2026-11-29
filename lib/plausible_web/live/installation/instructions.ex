@@ -2,6 +2,7 @@ defmodule PlausibleWeb.Live.Installation.Instructions do
   @moduledoc """
   Instruction forms and components for the Installation module
   """
+  use Plausible
   use PlausibleWeb, :component
 
   attr :tracker_script_configuration_form, :map, required: true
@@ -25,7 +26,7 @@ defmodule PlausibleWeb.Live.Installation.Instructions do
       <p class="text-sm text-gray-500 dark:text-gray-400">
         Need help?
         <.styled_link
-          href="https://docs.qusto.io/plausible-script"
+          href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/tracking-script.md"
           new_tab={true}
           external_icon={false}
         >
@@ -38,26 +39,56 @@ defmodule PlausibleWeb.Live.Installation.Instructions do
 
   attr :flow, :string, required: true
   attr :recommended_installation_type, :string, required: true
+  attr :tracker_script_configuration_form, :map, required: true
 
-  def wordpress_instructions(assigns) do
-    ~H"""
-    <div class="flex flex-col gap-6">
-      <label class="text-sm font-semibold text-gray-800 dark:text-gray-200">Instructions</label>
-      <.steps_list>
-        <:step>
-          <.styled_link
-            href="https://plausible.io/wordpress-analytics-plugin"
-            new_tab={true}
-            external_icon={false}
-          >
-            Install our WordPress plugin.
-          </.styled_link>
-        </:step>
-        <:step>Activate the plugin.</:step>
-        <:step>Click 'I've installed it' to verify your installation.</:step>
-      </.steps_list>
-    </div>
-    """
+  on_ee do
+    def wordpress_instructions(assigns) do
+      ~H"""
+      <div class="flex flex-col gap-6">
+        <label class="text-sm font-semibold text-gray-800 dark:text-gray-200">Instructions</label>
+        <.steps_list>
+          <:step>
+            <.styled_link
+              href="https://plausible.io/wordpress-analytics-plugin"
+              new_tab={true}
+              external_icon={false}
+            >
+              Install our WordPress plugin.
+            </.styled_link>
+          </:step>
+          <:step>Activate the plugin.</:step>
+          <:step>Click 'I've installed it' to verify your installation.</:step>
+        </.steps_list>
+      </div>
+      """
+    end
+  else
+    # The WordPress plugin in the public directory belongs to Plausible and reports
+    # to Plausible's service, so self-hosted installs add the snippet themselves.
+    def wordpress_instructions(assigns) do
+      ~H"""
+      <div class="flex flex-col gap-6">
+        <label class="text-sm font-semibold text-gray-800 dark:text-gray-200">Instructions</label>
+        <.steps_list>
+          <:step>
+            <div class="flex flex-col gap-2">
+              <span>Copy this snippet.</span>
+              <.code_snippet
+                id="wordpress-snippet"
+                text={render_snippet(@tracker_script_configuration_form.data)}
+                rows={6}
+              />
+            </div>
+          </:step>
+          <:step>
+            Add it to your site's &lt;head&gt;, using your theme's header file or a plugin that
+            inserts header code.
+          </:step>
+          <:step>Click 'I've installed it' to finish.</:step>
+        </.steps_list>
+      </div>
+      """
+    end
   end
 
   attr :recommended_installation_type, :string, required: true
@@ -90,21 +121,45 @@ defmodule PlausibleWeb.Live.Installation.Instructions do
     """
   end
 
+  attr :domain, :string, required: true
+
   def npm_instructions(assigns) do
     ~H"""
     <div class="flex flex-col gap-6">
       <label class="text-sm font-semibold text-gray-800 dark:text-gray-200">Instructions</label>
       <.steps_list>
         <:step>
-          <.styled_link
-            href="https://www.npmjs.com/package/@plausible-analytics/tracker"
-            new_tab={true}
-            external_icon={false}
-          >
-            Install @plausible-analytics/tracker NPM package
-          </.styled_link>
+          <div class="flex flex-col gap-2">
+            <span>
+              Install the
+              <.styled_link
+                href="https://www.npmjs.com/package/@plausible-analytics/tracker"
+                new_tab={true}
+                external_icon={false}
+              >
+                @plausible-analytics/tracker
+              </.styled_link>
+              NPM package.
+            </span>
+            <.code_snippet
+              id="npm-install-snippet"
+              text="npm install @plausible-analytics/tracker"
+              rows={1}
+            />
+          </div>
         </:step>
-        <:step>Click 'I've installed it' to verify your installation.</:step>
+        <:step>
+          <div class="flex flex-col gap-2">
+            <span>Initialize it with your domain and this server's address.</span>
+            <.code_snippet id="npm-init-snippet" text={render_npm_snippet(@domain)} rows={6} />
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+              The package is published by Plausible Analytics, the project Qusto is based on.
+              Keep the <code>endpoint</code>
+              line: without it, your visitor data is sent to plausible.io.
+            </p>
+          </div>
+        </:step>
+        <:step>Click 'I've installed it' to finish.</:step>
       </.steps_list>
     </div>
     """
@@ -176,12 +231,23 @@ defmodule PlausibleWeb.Live.Installation.Instructions do
 
   defp render_snippet(tracker_script_configuration) do
     """
-    <!-- Privacy-friendly analytics by Plausible -->
+    <!-- Privacy-friendly analytics by Qusto -->
     <script async src="#{tracker_url(tracker_script_configuration)}"></script>
     <script>
-      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-      plausible.init()
+      window.qusto=window.qusto||function(){(qusto.q=qusto.q||[]).push(arguments)},qusto.init=qusto.init||function(i){qusto.o=i||{}};
+      qusto.init()
     </script>
+    """
+  end
+
+  defp render_npm_snippet(domain) do
+    """
+    import { init } from '@plausible-analytics/tracker'
+
+    init({
+      domain: #{JSON.encode!(domain)},
+      endpoint: #{JSON.encode!("#{PlausibleWeb.Endpoint.url()}/api/event")}
+    })
     """
   end
 

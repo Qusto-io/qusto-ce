@@ -389,7 +389,7 @@ defmodule Plausible.Stats.QueryBuilder do
        %QueryError{
          code: :invalid_filters,
          message:
-           "Invalid filters. The goal `#{clause}` is not configured for this site. Find out how to configure goals here: https://docs.qusto.io/stats-api#filtering-by-goals"
+           "Invalid filters. The goal `#{clause}` is not configured for this site. Find out how to configure goals here: https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/stats-api.md#filtering-by-goals"
        }}
     end
   end

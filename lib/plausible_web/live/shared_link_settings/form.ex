@@ -162,7 +162,7 @@ defmodule PlausibleWeb.Live.SharedLinkSettings.Form do
     do: ~H"""
     <div class="mt-1">
       <PlausibleWeb.Components.Generic.unstyled_link
-        href="https://docs.qusto.io/filters-segments#how-to-save-a-segment"
+        href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/filters-segments.md#how-to-save-a-segment"
         new_tab
         class="text-xs text-[var(--qusto-primary)] dark:text-[var(--color-dark-primary)]"
       >

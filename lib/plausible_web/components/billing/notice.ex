@@ -271,7 +271,7 @@ defmodule PlausibleWeb.Components.Billing.Notice do
             Upgrade
           </.button_link>
           <.button_link
-            href="https://docs.qusto.io/subscription-plans"
+            href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/subscription-plans.md"
             theme="secondary"
             mt?={false}
           >
@@ -344,7 +344,7 @@ defmodule PlausibleWeb.Components.Billing.Notice do
             Upgrade
           </.button_link>
           <.button_link
-            href="https://docs.qusto.io/subscription-plans"
+            href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/subscription-plans.md"
             theme="secondary"
             mt?={false}
           >
@@ -368,7 +368,7 @@ defmodule PlausibleWeb.Components.Billing.Notice do
             Upgrade
           </.button_link>
           <.button_link
-            href="https://docs.qusto.io/subscription-plans"
+            href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/subscription-plans.md"
             theme="secondary"
             mt?={false}
           >
@@ -392,7 +392,7 @@ defmodule PlausibleWeb.Components.Billing.Notice do
             Upgrade
           </.button_link>
           <.button_link
-            href="https://docs.qusto.io/subscription-plans"
+            href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/subscription-plans.md"
             theme="secondary"
             mt?={false}
           >
@@ -436,7 +436,7 @@ defmodule PlausibleWeb.Components.Billing.Notice do
             Upgrade
           </.button_link>
           <.button_link
-            href="https://docs.qusto.io/subscription-plans"
+            href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/subscription-plans.md"
             theme="secondary"
             mt?={false}
           >
@@ -460,7 +460,7 @@ defmodule PlausibleWeb.Components.Billing.Notice do
             Upgrade
           </.button_link>
           <.button_link
-            href="https://docs.qusto.io/subscription-plans"
+            href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/subscription-plans.md"
             theme="secondary"
             mt?={false}
           >

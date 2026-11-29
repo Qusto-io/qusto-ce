@@ -194,6 +194,7 @@ defmodule PlausibleWeb.Live.Installation do
               :if={@installation_type.result == "wordpress"}
               flow={@flow}
               recommended_installation_type={recommended_installation_type}
+              tracker_script_configuration_form={@tracker_script_configuration_form.result}
             />
             <%= on_ee do %>
               <Instructions.gtm_instructions
@@ -202,7 +203,10 @@ defmodule PlausibleWeb.Live.Installation do
                 tracker_script_configuration_form={@tracker_script_configuration_form.result}
               />
             <% end %>
-            <Instructions.npm_instructions :if={@installation_type.result == "npm"} />
+            <Instructions.npm_instructions
+              :if={@installation_type.result == "npm"}
+              domain={@site.domain}
+            />
 
             <div class="flex justify-end items-center gap-x-2">
               <.secondary_action flow={@flow} return_to={@return_to} domain={@site.domain} />
@@ -229,7 +233,7 @@ defmodule PlausibleWeb.Live.Installation do
           <.focus_list>
             <:item>
               Still using the legacy snippet with the data-domain attribute? See
-              <.styled_link href="https://docs.qusto.io/script-update-guide">
+              <.styled_link href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/script-update-guide.md">
                 migration guide
               </.styled_link>
             </:item>
@@ -293,7 +297,10 @@ defmodule PlausibleWeb.Live.Installation do
       }>
         <.notice class="mt-4" theme={:yellow}>
           Your website is running an outdated version of the tracking script. Please
-          <.styled_link new_tab href="https://docs.qusto.io/script-update-guide">
+          <.styled_link
+            new_tab
+            href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/script-update-guide.md"
+          >
             update
           </.styled_link>
           your tracking script before continuing
@@ -307,7 +314,10 @@ defmodule PlausibleWeb.Live.Installation do
         <.notice class="mt-4" theme={:yellow}>
           Your website might be using an outdated version of our Google Tag Manager template.
           If so,
-          <.styled_link new_tab href="https://docs.qusto.io/script-update-guide#gtm">
+          <.styled_link
+            new_tab
+            href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/script-update-guide.md#gtm"
+          >
             update
           </.styled_link>
           your Google Tag Manager template before continuing

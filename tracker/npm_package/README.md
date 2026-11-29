@@ -18,7 +18,9 @@ Add [Qusto Analytics](https://qusto.io/) to your website.
 
 ## Package Installation
 
-With npm:
+Qusto does not publish its own package. Install the one published by Plausible Analytics, the
+project this tracker is derived from, and **always set `endpoint`** to your Qusto server.
+Without it, that package sends your visitor data to plausible.io.
 
 ```bash
 npm install @plausible-analytics/tracker
@@ -32,7 +34,8 @@ To begin tracking events, you must initialize the tracker:
 import { init } from '@plausible-analytics/tracker'
 
 init({
-  domain: 'my-app.com'
+  domain: 'my-app.com',
+  endpoint: 'https://analytics.example.com/api/event'
 })
 ```
 
@@ -40,20 +43,20 @@ init({
 
 See also [plausible.d.ts](https://github.com/Qusto-io/qusto-ce/blob/main/tracker/npm_package/plausible.d.ts) for typescript types.
 
-| Option                 | Description                                                                                                                                                                                                                                                                  | Default                                  |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `domain`               | **Required** Your site's domain, as declared by you in Qusto's settings.                                                                                                                                                                                                     |                                          |
-| `endpoint`             | The URL of the Qusto API endpoint. See proxying guide at https://docs.qusto.io/proxy/introduction                                                                                                                                                                            | `"https://analytics.qusto.io/api/event"` |
-| `autoCapturePageviews` | Whether to automatically capture pageviews.                                                                                                                                                                                                                                  | `true`                                   |
-| `hashBasedRouting`     | Whether the page uses hash based routing. Read more at https://docs.qusto.io/hash-based-routing                                                                                                                                                                              | `false`                                  |
-| `outboundLinks`        | Whether to track outbound link clicks.                                                                                                                                                                                                                                       | `false`                                  |
-| `fileDownloads`        | Whether to track file downloads.                                                                                                                                                                                                                                             | `false`                                  |
-| `formSubmissions`      | Whether to track form submissions.                                                                                                                                                                                                                                           | `false`                                  |
-| `captureOnLocalhost`   | Whether to capture events on localhost.                                                                                                                                                                                                                                      | `false`                                  |
-| `logging`              | Whether to log on ignored events.                                                                                                                                                                                                                                            | `true`                                   |
-| `customProperties`     | Object or function that returns custom properties for a given event.                                                                                                                                                                                                         | `{}`                                     |
-| `transformRequest`     | Function that allows transforming or ignoring requests                                                                                                                                                                                                                       |                                          |
-| `bindToWindow`         | Binds `track` to `window.plausible` which is used by Qusto installation verification tool to detect whether Qusto has been installed correctly. If `bindToWindow` is set to false, the installation verification tool won't be able to automatically detect it on your site. | `true`                                   |
+| Option                 | Description                                                                                                                                                                                                                                                                  | Default |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `domain`               | **Required** Your site's domain, as declared by you in Qusto's settings.                                                                                                                                                                                                     |         |
+| `endpoint`             | **Required.** Your server's event address, `https://<your instance>/api/event`. To use your own domain, see the [proxy guide](../../docs/help/proxy/introduction.md).                                                                                                        |         |
+| `autoCapturePageviews` | Whether to automatically capture pageviews.                                                                                                                                                                                                                                  | `true`  |
+| `hashBasedRouting`     | Whether the page uses hash based routing. Read more at ../../docs/help/hash-based-routing.md                                                                                                                                                                                 | `false` |
+| `outboundLinks`        | Whether to track outbound link clicks.                                                                                                                                                                                                                                       | `false` |
+| `fileDownloads`        | Whether to track file downloads.                                                                                                                                                                                                                                             | `false` |
+| `formSubmissions`      | Whether to track form submissions.                                                                                                                                                                                                                                           | `false` |
+| `captureOnLocalhost`   | Whether to capture events on localhost.                                                                                                                                                                                                                                      | `false` |
+| `logging`              | Whether to log on ignored events.                                                                                                                                                                                                                                            | `true`  |
+| `customProperties`     | Object or function that returns custom properties for a given event.                                                                                                                                                                                                         | `{}`    |
+| `transformRequest`     | Function that allows transforming or ignoring requests                                                                                                                                                                                                                       |         |
+| `bindToWindow`         | Binds `track` to `window.plausible` which is used by Qusto installation verification tool to detect whether Qusto has been installed correctly. If `bindToWindow` is set to false, the installation verification tool won't be able to automatically detect it on your site. | `true`  |
 
 #### Using `customProperties`
 
@@ -101,7 +104,7 @@ import { track } from '@plausible-analytics/tracker'
 track('Purchase', { revenue: { amount: 15.99, currency: 'USD' } })
 ```
 
-More information can be found in [ecommerce revenue tracking docs](https://docs.qusto.io/ecommerce-revenue-tracking)
+More information can be found in [ecommerce revenue tracking docs](../../docs/help/ecommerce-revenue-tracking.md)
 
 ### Callbacks
 
@@ -125,6 +128,6 @@ track('some-event', {
 
 ### Opt out and exclude yourself from the analytics
 
-Since qusto-tracker is bundled with your application code, using an ad-blocker to exclude your visits isn't an option. Fortunately Qusto has an alternative for this scenario: qusto-tracker will not send events if `localStorage.plausible_ignore` is set to `"true"`.
+Since qusto-tracker is bundled with your application code, using an ad-blocker to exclude your visits isn't an option. Fortunately Qusto has an alternative for this scenario: the published package does not send events if `localStorage.plausible_ignore` is set to `"true"`. A copy built from this repository reads `localStorage.qusto_ignore`.
 
-More information about this method can be found in the [Qusto documentation](https://docs.qusto.io/excluding-localstorage).
+More information about this method can be found in the [Qusto documentation](../../docs/help/excluding-localstorage.md).

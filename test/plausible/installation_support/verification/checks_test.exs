@@ -13,7 +13,7 @@ defmodule Plausible.InstallationSupport.Verification.ChecksTest do
 
     @expected_domain "example.com"
     @url_to_verify "https://#{@expected_domain}"
-    @verify_manually_url "https://docs.qusto.io/troubleshoot-integration#how-to-manually-check-your-integration"
+    @verify_manually_url "https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/troubleshoot-integration.md#how-to-manually-check-your-integration"
     @verify_manually_inline_link %{
       text: "verify your installation manually",
       href: @verify_manually_url
@@ -165,7 +165,8 @@ defmodule Plausible.InstallationSupport.Verification.ChecksTest do
                              inline_links: [
                                %{
                                  text: "Learn more",
-                                 href: "https://docs.qusto.io/proxy/introduction"
+                                 href:
+                                   "https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/proxy/introduction.md"
                                }
                              ]
                            }
@@ -254,7 +255,7 @@ defmodule Plausible.InstallationSupport.Verification.ChecksTest do
                                %{
                                  text: "Learn more",
                                  href:
-                                   "https://docs.qusto.io/troubleshoot-integration#does-your-site-use-a-content-security-policy-csp"
+                                   "https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/troubleshoot-integration.md#does-your-site-use-a-content-security-policy-csp"
                                }
                              ]
                            }
@@ -435,7 +436,7 @@ defmodule Plausible.InstallationSupport.Verification.ChecksTest do
                                %{
                                  text: "Learn more",
                                  href:
-                                   "https://docs.qusto.io/troubleshoot-integration#have-you-cleared-the-cache-of-your-site"
+                                   "https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/troubleshoot-integration.md#have-you-cleared-the-cache-of-your-site"
                                }
                              ]
                            }

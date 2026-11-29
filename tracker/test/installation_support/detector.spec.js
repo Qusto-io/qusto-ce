@@ -83,7 +83,7 @@ test.describe('detector.js (tech recognition)', () => {
       testId,
       scriptConfig: /* HTML */ `<script type="module">
         import { init } from '/tracker/js/npm_package/plausible.js'
-        init({ domain: 'abc.de' })
+        init({ domain: 'abc.de', endpoint: '/api/event' })
       </script>`
     })
 

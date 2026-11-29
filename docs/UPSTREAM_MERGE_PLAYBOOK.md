@@ -77,7 +77,7 @@ answer is both.
 MIX_ENV=ce_test mix test
 ```
 
-`extra/` is not in this tree. It remains on tags published before the removal.
+`extra/` is not in this tree, and no branch or tag contains it.
 If `ce_test` reports `column u0.trial_expiry_date does not exist`, the local
 `ce_test` database is stale: `MIX_ENV=ce_test mix ecto.drop/create/migrate`.
 

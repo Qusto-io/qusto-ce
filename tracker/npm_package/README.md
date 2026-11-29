@@ -38,7 +38,7 @@ init({
 
 ### Configuration options
 
-See also [plausible.d.ts](https://github.com/plausible/analytics/blob/master/tracker/npm_package/plausible.d.ts) for typescript types.
+See also [plausible.d.ts](https://github.com/Qusto-io/qusto-ce/blob/main/tracker/npm_package/plausible.d.ts) for typescript types.
 
 | Option                 | Description                                                                                                                                                                                                                                                                  | Default                                  |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |

@@ -17,8 +17,8 @@ It is the event engine and traffic dashboard that managed Qusto also runs.
 | **CE** (`MIX_ENV=ce`) | `Dockerfile` default; `docker compose` in this repo; the production deploy | `lib/` only. Traffic analytics, goals, custom properties, Stats API, Qusto branding and privacy defaults |
 | Local and CI (`ce_dev`, `ce_test`, `dev`, `test`) | `mix test`, local dev | the same `lib/` tree. **Never built into an image** |
 
-`extra/` is absent at this commit. It remains on tags published before the
-removal. Those files are Plausible's. `deploy-variant-guard.yml` fails the
+`extra/` is absent at this commit. The public history was rewritten in November
+2026, so no branch or tag contains it. Those files are Plausible's. `deploy-variant-guard.yml` fails the
 build if `extra/` or `assets/js/dashboard/extra/` is present, and it fails any
 PR that builds an image with the `prod` variant.
 

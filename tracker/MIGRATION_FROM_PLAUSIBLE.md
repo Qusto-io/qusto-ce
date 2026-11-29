@@ -1,31 +1,30 @@
-# Migration from Plausible to Qusto
+# Moving from Plausible's tracker to Qusto Community Edition
 
-This tracker has been rebranded from Plausible Analytics to Qusto Analytics.
+## Script snippet
 
-## Package Name Change
+The script served by a Qusto instance is started through `window.qusto`:
 
-**Old:** `@plausible-analytics/tracker`
-**New:** `@qusto-ce/tracker`
+| Plausible | Qusto |
+|---|---|
+| `plausible.init()` | `qusto.init()` |
+| `plausible('Signup')` | `qusto('Signup')` |
+| `localStorage.plausible_ignore` | `localStorage.qusto_ignore` |
 
-## API Endpoint Change
+Copy the snippet from your instance's installation page. Tagged elements may use either
+`plausible-event-name=Signup` or `qusto-event-name=Signup`.
 
-**Old:** `https://plausible.io/api/event`
-**New:** `https://analytics.qusto.io/api/event`
+## NPM package
 
-## Function Name Changes
+Qusto does not publish its own package. Keep using `@plausible-analytics/tracker` and set
+`endpoint` to your instance, `https://<your instance>/api/event`. The published package
+defaults to plausible.io and keeps its own `plausible` names.
 
-- `verifyPlausibleInstallation()` → `verifyQustoInstallation()`
-- `window.plausible` → `window.qusto`
+## Documentation and support
 
-## Documentation
-
-All documentation has moved from `plausible.io/docs` to `docs.qusto.io`
-
-## Support
-
-Contact support at: https://qusto.io/contact
+Help pages are in [docs/help](../docs/help/README.md). Report problems in the repository's
+[issues](https://github.com/Qusto-io/qusto-ce/issues).
 
 ## Attribution
 
-Qusto Analytics is based on Plausible Analytics (https://plausible.io),
-licensed under AGPL-3.0. We maintain proper attribution as required by the license.
+The Qusto tracker is derived from the Plausible Analytics tracker, under the MIT licence. See
+[npm_package/LICENSE.md](npm_package/LICENSE.md).

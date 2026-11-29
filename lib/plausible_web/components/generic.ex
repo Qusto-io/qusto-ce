@@ -179,10 +179,24 @@ defmodule PlausibleWeb.Components.Generic do
     """
   end
 
+  @docs_base_url "https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/"
+
+  @doc """
+  Returns the address of a help page in docs/help, given "page" or "page#section".
+  """
+  def docs_url(slug) do
+    case String.split(slug, "#", parts: 2) do
+      [page] -> "#{@docs_base_url}#{page}.md"
+      [page, section] -> "#{@docs_base_url}#{page}.md##{section}"
+    end
+  end
+
   attr(:slug, :string, required: true)
   attr(:class, :string, default: nil)
 
   def docs_info(assigns) do
+    assigns = assign(assigns, :url, docs_url(assigns.slug))
+
     ~H"""
     <div class={@class}>
       <.tooltip enabled?={true} centered?={true}>
@@ -190,7 +204,7 @@ defmodule PlausibleWeb.Components.Generic do
           <span>Learn more</span>
         </:tooltip_content>
         <a
-          href={"https://docs.qusto.io/#{@slug}"}
+          href={@url}
           rel="noopener noreferrer"
           target="_blank"
           class="inline-block"

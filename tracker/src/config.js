@@ -52,7 +52,8 @@ export function init(options) {
       throw new Error('qusto.init(): domain argument is required')
     }
     if (!options.endpoint) {
-      options.endpoint = 'https://analytics.qusto.io/api/event'
+      // No default: Qusto CE is self-hosted, so only the caller knows the server
+      throw new Error('qusto.init(): endpoint argument is required')
     }
     Object.assign(config, options)
     config.isInitialized = true

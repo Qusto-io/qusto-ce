@@ -33,7 +33,7 @@ function ErrorMessage({ code }: { code: SearchTermsErrorCode }): JSX.Element {
         No search terms were found for this period. Please adjust or extend your
         time range. Check{' '}
         <a
-          href="https://plausible.io/docs/google-search-console-integration#i-dont-see-google-search-query-data-in-my-dashboard"
+          href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/google-search-console-integration.md#i-dont-see-google-search-query-data-in-my-dashboard"
           target="_blank"
           rel="noreferrer"
           className="hover:underline text-indigo-700 dark:text-indigo-500"

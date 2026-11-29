@@ -45,7 +45,11 @@ defmodule PlausibleWeb.Live.FunnelSettingsTest do
         assert resp =~ "From signup to blog"
         refute resp =~ "Your account does not have access"
         refute resp =~ "upgrade your subscription"
-        assert element_exists?(resp, "a[href=\"https://docs.qusto.io/funnel-analysis\"]")
+
+        assert element_exists?(
+                 resp,
+                 "a[href=\"https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/funnel-analysis.md\"]"
+               )
       end
 
       test "search funnels input is rendered", %{conn: conn, site: site} do

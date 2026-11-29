@@ -1438,7 +1438,7 @@ defmodule PlausibleWeb.SiteControllerTest do
       resp = html_response(conn, 200)
 
       assert resp =~
-               "https://docs.qusto.io/google-search-console-integration#i-get-the-invalid-grant-error"
+               "https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/google-search-console-integration.md#i-get-the-invalid-grant-error"
     end
 
     test "displays generic error in case of random error code returned by google", %{

@@ -6,7 +6,7 @@ defmodule PlausibleWeb.Live.InstallationTest do
 
   alias Plausible.Site.TrackerScriptConfiguration
 
-  @migration_guide_link "https://docs.qusto.io/script-update-guide"
+  @migration_guide_link "https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/script-update-guide.md"
   @submit_button_text "I've installed it"
 
   setup [:create_user, :log_in, :create_site]
@@ -139,7 +139,7 @@ defmodule PlausibleWeb.Live.InstallationTest do
         {lv, _html} = get_lv(conn, site)
 
         html = render_async(lv, 500)
-        assert html =~ "window.plausible"
+        assert html =~ "window.qusto"
         assert html =~ htmlize_quotes(@submit_button_text)
 
         lv
@@ -147,7 +147,8 @@ defmodule PlausibleWeb.Live.InstallationTest do
         |> render_click()
 
         html = render(lv)
-        assert html =~ "https://plausible.io/wordpress-analytics-plugin"
+        refute html =~ "plausible.io/wordpress-analytics-plugin"
+        assert element_exists?(html, "#wordpress-snippet")
         assert html =~ htmlize_quotes(@submit_button_text)
 
         lv
@@ -157,6 +158,10 @@ defmodule PlausibleWeb.Live.InstallationTest do
         html = render(lv)
         assert html =~ "@plausible-analytics/tracker"
         assert html =~ htmlize_quotes(@submit_button_text)
+
+        snippet = text_of_element(html, "#npm-init-snippet textarea")
+        assert snippet =~ "domain: \"#{site.domain}\""
+        assert snippet =~ "endpoint: \"#{PlausibleWeb.Endpoint.url()}/api/event\""
       end
     end
 
@@ -175,7 +180,10 @@ defmodule PlausibleWeb.Live.InstallationTest do
 
       html = render(lv)
       config = Plausible.Repo.get_by!(TrackerScriptConfiguration, site_id: site.id)
-      assert html =~ "Privacy-friendly analytics by Plausible"
+      assert html =~ "Privacy-friendly analytics by Qusto"
+      # the tracker only reads window.qusto: any other name leaves it never initialised
+      assert html =~ "qusto.init()"
+      refute html =~ "plausible.init"
       assert html =~ "/js/#{config.id}.js"
       assert html =~ "async"
     end

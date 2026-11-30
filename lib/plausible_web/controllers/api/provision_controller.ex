@@ -74,10 +74,6 @@ defmodule PlausibleWeb.Api.ProvisionController do
 
               {:ok, _} ->
                 send_resp(conn, 200, "")
-
-              {:error, reason} ->
-                Logger.error("provision delete failed: #{inspect(reason)}")
-                send_resp(conn, 500, "")
             end
         end
     end
@@ -177,9 +173,9 @@ defmodule PlausibleWeb.Api.ProvisionController do
         {:ok, 0}
 
       site ->
-        with {:ok, %{delete_all: {count, _}}} <- Plausible.Site.Removal.run(site) do
-          {:ok, count}
-        end
+        # Removal.run only returns {:ok, _}; a failure raises and answers 500.
+        {:ok, %{delete_all: {count, _}}} = Plausible.Site.Removal.run(site)
+        {:ok, count}
     end
   end
 end

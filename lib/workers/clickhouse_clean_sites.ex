@@ -37,6 +37,20 @@ defmodule Plausible.Workers.ClickhouseCleanSites do
   # - fall back to a mutation which rebuilds the projection.
   @mutation_only_tables ["ingest_counters"]
 
+  # Qusto tables keyed by site_id. The materialized views keep per-site rows in
+  # their own storage, so deleting from their source table does not clear them.
+  # They are cleared with a mutation, which ClickHouse applies to a view's
+  # storage. An install may not have all of them.
+  @qusto_tables [
+    "qusto_conversions",
+    "qusto_funnel_events",
+    "qusto_touchpoints",
+    "qusto_ai_traffic_daily_mv",
+    "qusto_funnel_conversions_daily_mv",
+    "qusto_ecommerce_funnel_mv",
+    "qusto_attribution_daily_mv"
+  ]
+
   # events_v2 also has Qusto projections (qusto_ai_search_proj / qusto_ecommerce_proj).
   # ClickHouse 24.7+ defaults lightweight_mutation_projection_mode to throw;
   # rebuild keeps projection parts consistent for remaining sites in the partition.
@@ -117,6 +131,12 @@ defmodule Plausible.Workers.ClickhouseCleanSites do
           end
         end)
 
+        measure_stage("qusto_tables", fn ->
+          for table <- existing_tables(@qusto_tables) do
+            clear_table_via_mutation!(table, site_ids)
+          end
+        end)
+
         measure_stage("clear_pending_deletions", fn ->
           PendingStatsDeletions.clear(site_ids)
         end)
@@ -132,6 +152,19 @@ defmodule Plausible.Workers.ClickhouseCleanSites do
       select: field(e, :_partition_id)
     )
     |> DeletionRepo.all()
+  end
+
+  defp existing_tables(names) do
+    %{rows: rows} =
+      DeletionRepo.query!(
+        """
+        SELECT name FROM system.tables
+        WHERE database = currentDatabase() AND name IN {$0:Array(String)}
+        """,
+        [names]
+      )
+
+    List.flatten(rows)
   end
 
   defp measure_stage(stage, fun) do

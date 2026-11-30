@@ -8,7 +8,7 @@ defmodule PlausibleWeb.Live.ChoosePlan do
   alias Plausible.Billing.{Plans, Quota, PlanBenefits}
 
   @contact_link "https://qusto.io/contact"
-  @billing_faq_link "https://docs.qusto.io/billing"
+  @billing_faq_link "https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/billing.md"
 
   def mount(_params, %{"remote_ip" => remote_ip}, socket) do
     socket =

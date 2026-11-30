@@ -14,17 +14,24 @@ GNU AGPL v3. Plausible's copyright, trademarks and authorship stay credited to
 
 | | |
 |---|---|
-| Upstream base | `plausible/analytics` `master` at `27cbc4419c` (2026-09-24), `git describe`: `v3.2.0-rc.0-444-g27cbc4419c` |
+| Upstream base | `plausible/analytics` `master` at `27cbc4419c` (2026-09-24), `git describe`: `v3.2.0-rc.0-444-g27cbc4419c`. In the filtered copy described below the same commit is `d3a87d629d` |
 | Last upstream sync | "Slice 4 monthly", merged 2026-09-24 (DRIFT-01) |
-| Divergence (2026-11-10) | 266 commits ahead (Qusto changes and merges), 106 behind upstream `master` |
+| Divergence (2026-11-28) | 325 commits ahead (Qusto changes and merges), 159 behind upstream `master` |
 | Drift monitoring | `.github/workflows/upstream-drift.yml`, every Monday 06:00 UTC |
 
-To recompute:
+To recompute, always go through the filtered copy of upstream. **Never fetch
+`plausible/analytics` directly:** this repository's history was rewritten, so raw
+upstream shares no commit ids with `main` and would bring `extra/` back. The
+script needs `git-filter-repo` 2.47.0 and downloads all of upstream, which takes
+several minutes.
 
 ```sh
-git fetch upstream master
+filtered="${XDG_CACHE_HOME:-$HOME/.cache}/qusto-ce/upstream-filtered.git"
+mkdir -p "$(dirname "$filtered")"
+scripts/ops/filtered-upstream.sh "$filtered"
+git fetch --no-tags "$filtered" master:refs/remotes/upstream/master
 mb=$(git merge-base origin/main upstream/master)
-git describe --tags "$mb"
+git -C "$filtered" describe --tags "$mb"
 git rev-list --count upstream/master..origin/main   # ahead
 git rev-list --count origin/main..upstream/master   # behind
 ```
@@ -49,7 +56,8 @@ are not part of this repository.
 Plausible keeps some features (funnels, installation verification, the
 customer-support tools and more) in `extra/`. **`extra/COPYING.txt` grants no
 rights** to use, distribute or otherwise exploit that code. At this commit the
-directory is absent. Tags published before the removal still contain it.
+directory is absent. The public history was rewritten in November 2026, so no
+branch or tag in this repository contains it.
 
 - Every image Qusto builds or ships uses `MIX_ENV=ce`, which compiles `lib/`
   only. `deploy-variant-guard.yml` fails if `extra/` is present, and it fails

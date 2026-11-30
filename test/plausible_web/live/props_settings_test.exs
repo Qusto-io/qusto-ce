@@ -64,7 +64,7 @@ defmodule PlausibleWeb.Live.PropsSettingsTest do
 
       assert element_exists?(
                resp,
-               ~s|a[href="https://docs.qusto.io/custom-props/introduction"]|
+               ~s|a[href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/custom-props/introduction.md"]|
              )
 
       assert resp =~ "amount"
@@ -142,7 +142,7 @@ defmodule PlausibleWeb.Live.PropsSettingsTest do
 
         assert element_exists?(
                  resp,
-                 ~s|a[href="https://docs.qusto.io/custom-props/introduction"]|
+                 ~s|a[href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/custom-props/introduction.md"]|
                )
 
         assert resp =~ "amount"

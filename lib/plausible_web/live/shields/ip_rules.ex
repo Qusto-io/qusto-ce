@@ -43,7 +43,10 @@ defmodule PlausibleWeb.Live.Shields.IPRules do
               </h3>
               <p class="text-center text-sm mt-1 text-gray-500 dark:text-gray-400 leading-5 text-pretty">
                 Reject incoming traffic from specific IP addresses.
-                <.styled_link href="https://docs.qusto.io/excluding" target="_blank">
+                <.styled_link
+                  href="https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/excluding.md"
+                  target="_blank"
+                >
                   Learn more
                 </.styled_link>
               </p>

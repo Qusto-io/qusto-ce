@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- `endpoint` is now required: there is no default server for a self-hosted tracker
+
 ## [0.4.6] - 2026-08-10
 
 - Fix issue with package resolution by adding "exports" field

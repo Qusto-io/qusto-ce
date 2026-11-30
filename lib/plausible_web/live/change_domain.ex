@@ -12,8 +12,8 @@ defmodule PlausibleWeb.Live.ChangeDomain do
     alias Plausible.InstallationSupport.{Detection, Result}
   end
 
-  @change_domain_docs_link "https://docs.qusto.io/change-domain-name"
-  @change_domain_checklist_docs_link "https://docs.qusto.io/change-domain-name#domain-change-checklist"
+  @change_domain_docs_link "https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/change-domain-name.md"
+  @change_domain_checklist_docs_link "https://github.com/Qusto-io/qusto-ce/blob/main/docs/help/change-domain-name.md#domain-change-checklist"
 
   def change_domain_docs_link(), do: @change_domain_docs_link
 

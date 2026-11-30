@@ -63,6 +63,24 @@ test('if `init` is called with no configuration, it throws', async ({ page }, {
   )
 })
 
+test('if `init` is called without endpoint, it throws', async ({ page }, {
+  testId
+}) => {
+  const { url } = await initializePageDynamically(page, {
+    testId,
+    scriptConfig: /* HTML */ `<script type="module">
+      import { init, track } from '/tracker/js/npm_package/plausible.js'
+      window.init = init
+      window.track = track
+    </script>`,
+    bodyContent: 'body'
+  })
+  await page.goto(url)
+  await expect(
+    page.evaluate(() => window.init({ domain: 'example.com' }))
+  ).rejects.toThrow('qusto.init(): endpoint argument is required')
+})
+
 test('if `track` is called before `init`, it throws', async ({ page }, {
   testId
 }) => {

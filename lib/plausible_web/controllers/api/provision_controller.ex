@@ -3,9 +3,12 @@ defmodule PlausibleWeb.Api.ProvisionController do
   Writes the site row managed Qusto needs so CE ingest keeps events.
 
   This is not Plausible's sites API. It does not create teams, start trials,
-  or call `Plausible.Sites.create/3`. It writes `sites` and `site_memberships`
-  only, for team_id 1 and user_id 1, which is the production row those
-  foreign keys already point at.
+  or call `Plausible.Sites.create/3`. Create writes `sites` and
+  `site_memberships` only, for team_id 1 and user_id 1, which is the production
+  row those foreign keys already point at.
+
+  Delete goes through `Plausible.Site.Removal.run/1`, as the dashboard does, so
+  the site's statistics are queued for erasure and ingestion stops at once.
 
   It never touches a site that belongs to another team: create answers 409
   and delete answers 404 for such a domain, and neither writes anything.
@@ -167,19 +170,14 @@ defmodule PlausibleWeb.Api.ProvisionController do
   end
 
   defp delete_site(domain) do
-    Repo.transaction(fn ->
-      Repo.query!(
-        """
-        DELETE FROM site_memberships
-        WHERE site_id = (SELECT id FROM sites WHERE domain = $1 AND team_id = 1)
-        """,
-        [domain]
-      )
+    case Repo.get_by(Plausible.Site, domain: domain, team_id: 1) do
+      nil ->
+        {:ok, 0}
 
-      %{num_rows: n} =
-        Repo.query!("DELETE FROM sites WHERE domain = $1 AND team_id = 1", [domain])
-
-      n
-    end)
+      site ->
+        with {:ok, %{delete_all: {count, _}}} <- Plausible.Site.Removal.run(site) do
+          {:ok, count}
+        end
+    end
   end
 end

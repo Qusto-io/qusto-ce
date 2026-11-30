@@ -158,9 +158,85 @@ defmodule Plausible.Workers.ClickhouseCleanSitesTest do
                     %{stage: "clear_pending_deletions"}}
   end
 
+  @tag :slow
+  test "deletes data from the Qusto tables and materialized views" do
+    # The views are not created by migrations in tests; these have the production
+    # names and the same sources, which is what the worker depends on.
+    create_view("qusto_ai_traffic_daily_mv", "events_v2")
+    create_view("qusto_attribution_daily_mv", "qusto_conversions")
+
+    site = new_site()
+    deleted_site = new_site()
+
+    for s <- [site, deleted_site] do
+      populate_stats(s, [build(:pageview)])
+      insert_qusto_rows(s.id)
+    end
+
+    tables = ~w(qusto_conversions qusto_funnel_events qusto_touchpoints
+                qusto_ai_traffic_daily_mv qusto_attribution_daily_mv)
+
+    for table <- tables, s <- [site, deleted_site] do
+      await_rows(table, s.id, 1)
+    end
+
+    assert {:ok, _} = Plausible.Site.Removal.run(deleted_site)
+
+    ClickhouseCleanSites.perform(nil)
+
+    for table <- tables do
+      await_rows(table, deleted_site.id, 0)
+      await_rows(table, site.id, 1)
+    end
+  end
+
+  defp create_view(name, source) do
+    Plausible.IngestRepo.query!("""
+    CREATE MATERIALIZED VIEW IF NOT EXISTS #{name}
+    ENGINE = SummingMergeTree() ORDER BY (site_id, date)
+    AS SELECT site_id, toDate(timestamp) AS date, count() AS rows
+    FROM #{source} GROUP BY site_id, date
+    """)
+
+    on_exit(fn -> Plausible.IngestRepo.query!("DROP VIEW IF EXISTS #{name}") end)
+  end
+
+  defp insert_qusto_rows(site_id) do
+    for {table, extra} <- [
+          {"qusto_conversions", ""},
+          {"qusto_funnel_events", ""},
+          {"qusto_touchpoints", ""}
+        ] do
+      Plausible.IngestRepo.query!(
+        "INSERT INTO #{table} (site_id, timestamp#{extra}) VALUES ({$0:UInt64}, now())",
+        [site_id]
+      )
+    end
+  end
+
+  defp await_rows(table, site_id, expected) do
+    found =
+      eventually(
+        fn ->
+          %{rows: [[count]]} =
+            Plausible.ClickhouseRepo.query!(
+              "SELECT count() FROM {$0:Identifier} WHERE site_id = {$1:UInt64}",
+              [table, site_id]
+            )
+
+          {count == expected, count}
+        end,
+        100,
+        10
+      )
+
+    assert {table, found} == {table, expected}
+  end
+
   def assert_count(site, table, expected_count) do
     q = from(e in table, select: %{count: fragment("count()")}, where: e.site_id == ^site.id)
-    await_clickhouse_count(q, expected_count)
+    # The helper returns nil when the count never arrives; it does not fail itself.
+    assert await_clickhouse_count(q, expected_count) == expected_count
   end
 
   defp insert_ingest_counter(site_id) do

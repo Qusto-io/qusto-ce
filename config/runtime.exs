@@ -870,7 +870,10 @@ base_cron = [
   # Every 2 hours
   {"0 */2 * * *", Plausible.Workers.ExpireDomainChangeTransitions},
   # Daily at midnight
-  {"0 0 * * *", Plausible.Workers.LocationsSync}
+  {"0 0 * * *", Plausible.Workers.LocationsSync},
+  # Daily at 3:00 UTC: erases the statistics of deleted sites. Qusto runs it on
+  # every install; upstream schedules it weekly and only for its cloud.
+  {"0 3 * * *", Plausible.Workers.ClickhouseCleanSites}
 ]
 
 cloud_cron = [
@@ -894,8 +897,6 @@ cloud_cron = [
   {"0 9 * * 1-5", Plausible.Workers.SendDeletionNotifications},
   # Daily at 10, after SendDeletionNotifications
   {"0 10 * * *", Plausible.Workers.ExecuteTeamDeletions},
-  # Every Tuesday, 3:00 UTC
-  {"0 3 * * TUE", Plausible.Workers.ClickhouseCleanSites},
   # Daily at 5:00 UTC
   {"0 5 * * *", Plausible.Workers.SetLegacyTimeOnPageCutoff},
   # Daily at 2:00 UTC

@@ -75,6 +75,25 @@ defmodule PlausibleWeb.Api.ProvisionControllerTest do
     assert response(conn, 404) == ""
   end
 
+  @tag :slow
+  test "deleting erases the site's statistics", %{conn: conn} do
+    domain = "erase-#{System.unique_integer([:positive])}.example"
+    conn |> auth() |> post("/api/v1/sites", %{"domain" => domain}) |> json_response(200)
+    site = Plausible.Repo.get_by!(Plausible.Site, domain: domain)
+    populate_stats(site, [build(:pageview), build(:pageview)])
+    assert events(site.id) == 2
+
+    assert build_conn() |> auth() |> delete("/api/v1/sites/#{domain}") |> response(200) == ""
+
+    assert Plausible.Repo.get_by(Plausible.PendingStatsDeletion, site_id: site.id)
+    assert membership_count_by_id(site.id) == 0
+
+    Plausible.Workers.ClickhouseCleanSites.perform(nil)
+
+    assert events(site.id) == 0
+    refute Plausible.Repo.get_by(Plausible.PendingStatsDeletion, site_id: site.id)
+  end
+
   test "stores a provided timezone", %{conn: conn} do
     domain = "tz-#{System.unique_integer([:positive])}.example"
 
@@ -158,15 +177,34 @@ defmodule PlausibleWeb.Api.ProvisionControllerTest do
     assert counts() == before
   end
 
+  defp events(site_id) do
+    %{rows: [[n]]} =
+      Plausible.ClickhouseRepo.query!(
+        "SELECT count() FROM events_v2 WHERE site_id = {$0:UInt64}",
+        [site_id]
+      )
+
+    n
+  end
+
+  defp membership_count_by_id(site_id) do
+    %{rows: [[n]]} =
+      Plausible.Repo.query!("SELECT COUNT(*) FROM site_memberships WHERE site_id = $1", [site_id])
+
+    n
+  end
+
+  # An explicit id: on a fresh database the sequence would hand out 1, which the
+  # setup above already uses.
   defp insert_other_team do
     %{rows: [[id]]} =
       Plausible.Repo.query!("""
       INSERT INTO teams (
-        identifier, name, trial_expiry_date, accept_traffic_until,
+        id, identifier, name, trial_expiry_date, accept_traffic_until,
         allow_next_upgrade_override, inserted_at, updated_at
       )
       VALUES (
-        gen_random_uuid(), 'Other Team', CURRENT_DATE + 30, CURRENT_DATE + 44,
+        900001, gen_random_uuid(), 'Other Team', CURRENT_DATE + 30, CURRENT_DATE + 44,
         false, NOW(), NOW()
       )
       RETURNING id

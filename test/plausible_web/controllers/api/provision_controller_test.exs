@@ -72,6 +72,14 @@ defmodule PlausibleWeb.Api.ProvisionControllerTest do
     assert membership_count(domain) == 0
 
     conn = build_conn() |> auth() |> delete("/api/v1/sites/#{domain}")
+    assert json_response(conn, 404) == %{"error" => "site_not_found"}
+  end
+
+  test "a delete with the endpoint switched off is not reported as site not found" do
+    Application.delete_env(:plausible, :provision_token)
+
+    conn = build_conn() |> auth() |> delete("/api/v1/sites/anything.example")
+
     assert response(conn, 404) == ""
   end
 
@@ -172,7 +180,7 @@ defmodule PlausibleWeb.Api.ProvisionControllerTest do
     assert counts() == before
 
     conn = build_conn() |> auth() |> delete("/api/v1/sites/#{domain}")
-    assert response(conn, 404) == ""
+    assert json_response(conn, 404) == %{"error" => "site_not_found"}
     assert site_row(domain) == {"UTC", other_team_id, false}
     assert counts() == before
   end

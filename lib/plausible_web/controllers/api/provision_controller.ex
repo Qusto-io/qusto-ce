@@ -67,8 +67,10 @@ defmodule PlausibleWeb.Api.ProvisionController do
 
           {:ok, domain} ->
             case delete_site(domain) do
+              # A body, unlike the switched-off 404: the caller may treat only
+              # this one as "already gone".
               {:ok, 0} ->
-                send_resp(conn, 404, "")
+                conn |> put_status(404) |> json(%{error: "site_not_found"})
 
               {:ok, _} ->
                 send_resp(conn, 200, "")

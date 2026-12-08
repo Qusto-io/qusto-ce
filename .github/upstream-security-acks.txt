@@ -1,0 +1,4 @@
+# Upstream commits inside a security-flagged release tag that were reviewed and
+# are NOT applicable to Qusto, so scripts/ci/check-upstream-security-tags.sh
+# stops reporting them. Format: <sha-prefix (>=7)> <reason>
+e4f5a87a55 v3.2.1 "Bump and pin actions": upstream's own GitHub workflow pins; the security fix in v3.2.1 is the storybook removal (ce6c8468e7), absent from our tree

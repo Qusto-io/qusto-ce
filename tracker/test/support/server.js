@@ -17,8 +17,9 @@ export const LOCAL_SERVER_ADDR = `http://localhost:${LOCAL_SERVER_PORT}`
 export function runLocalFileServer() {
   app.use(express.static(FIXTURES_PATH))
 
-  app.get('/tracker/js/*', async (req, res) => {
-    const name = req.params[0]
+  app.get('/tracker/js/*splat', async (req, res) => {
+    // Express 5 (path-to-regexp 8) needs a named wildcard; it yields an array of path segments
+    const name = [].concat(req.params.splat).join('/')
     const variant = VARIANTS.find((variant) => variant.name === name)
     if (!variant) {
       res

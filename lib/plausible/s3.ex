@@ -50,10 +50,20 @@ defmodule Plausible.S3 do
   """
   def import_presign_upload(site_id, filename) do
     config = ExAws.Config.new(:s3)
-    s3_path = Path.join(Integer.to_string(site_id), filename)
+    s3_path = Path.join(Integer.to_string(site_id), key_segment(filename))
     bucket = imports_bucket()
     {:ok, presigned_url} = ExAws.S3.presigned_url(config, :put, bucket, s3_path)
     %{s3_url: extract_s3_url(presigned_url), presigned_url: presigned_url}
+  end
+
+  # The file name comes from the uploading browser. Keep it to one path segment
+  # with no characters that mean something in a URL, because ex_aws neither
+  # contains nor encodes them (GHSA-hrw3-2h5r-fhxx, GHSA-96q9-mcc7-hqj8).
+  defp key_segment(filename) do
+    case String.replace(filename, ~r/[^A-Za-z0-9._-]/, "_") do
+      dots when dots in [".", ".."] -> String.replace(dots, ".", "_")
+      safe -> safe
+    end
   end
 
   # to make ClickHouse see MinIO in dev and test envs we replace

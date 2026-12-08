@@ -10,7 +10,9 @@
 
   <.tile docs="reset-site-data">
     <:title>Reset stats</:title>
-    <:subtitle>Reset all stats but keep the site configuration intact.</:subtitle>
+    <:subtitle>
+      Hide all earlier stats and keep the site configuration. Stored data is not erased.
+    </:subtitle>
     <.button_link
       href={~p"/#{@site.domain}/stats"}
       method="delete"
@@ -24,7 +26,9 @@
 
   <.tile docs="delete-site-data">
     <:title>Delete site</:title>
-    <:subtitle>Permanently delete all stats and site settings.</:subtitle>
+    <:subtitle>
+      Permanently delete the site settings now. Its stats are erased within a day.
+    </:subtitle>
     <.button_link
       href={stats_path(@site.domain)}
       theme="danger"

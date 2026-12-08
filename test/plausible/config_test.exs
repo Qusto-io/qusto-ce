@@ -709,6 +709,21 @@ defmodule Plausible.ConfigTest do
     end
   end
 
+  describe "scheduled jobs" do
+    for {selfhost, label} <- [{"true", "self-hosted"}, {"false", "cloud"}] do
+      test "deleted sites' data is erased daily (#{label})" do
+        env = [{"SELFHOST", unquote(selfhost)}, {"DISABLE_CRON", nil}]
+        oban = get_in(runtime_config(env), [:plausible, Oban])
+        crontab = oban[:plugins][Oban.Plugins.Cron][:crontab]
+
+        assert Enum.filter(crontab, &match?({_, Plausible.Workers.ClickhouseCleanSites}, &1)) ==
+                 [{"0 3 * * *", Plausible.Workers.ClickhouseCleanSites}]
+
+        assert Keyword.has_key?(oban[:queues], :clickhouse_clean_sites)
+      end
+    end
+  end
+
   defp runtime_config(env) do
     put_system_env_undo(env)
     Config.Reader.read!("config/runtime.exs", env: :prod)

@@ -6,7 +6,7 @@ name: Upstream Drift
 # a number someone sees every week, and raises a flag when upstream ships
 # something that looks security-relevant.
 #
-# It never modifies code. It reports.
+# It never modifies code. It reports. (Includes a security release-tag check.)
 
 on:
   schedule:
@@ -194,4 +194,53 @@ jobs:
               -f title="${title}" -F body=@"${body_file}" -f 'labels[]=upstream-drift' \
               --jq .html_url)"
             echo "Created ${issue_url}"
+          fi
+
+      # Security release tags. The commit-count drift above can sit under the
+      # threshold while an upstream security release (v3.2.1, v3.2.2 in 2026)
+      # goes unmerged for months. Fail soft: this step and the next never fail
+      # the job and never modify code; they only report.
+      - name: Check upstream security release tags
+        id: sectags
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_FILE: ${{ runner.temp }}/security-tags-report.md
+        run: |
+          set -uo pipefail
+          git fetch --no-tags upstream 'refs/tags/*:refs/upstream-tags/*' || {
+            echo "::warning title=Upstream tag fetch failed::security tag check skipped"
+            echo "unintegrated_count=0" >> "$GITHUB_OUTPUT"; exit 0; }
+          scripts/ci/check-upstream-security-tags.sh
+          { echo "## Upstream security release tags"; echo; cat "${REPORT_FILE}"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Raise or refresh the security tag issue
+        if: ${{ steps.sectags.outputs.unintegrated_count != '' && steps.sectags.outputs.unintegrated_count != '0' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAGS: ${{ steps.sectags.outputs.unintegrated_tags }}
+          REPORT_FILE: ${{ runner.temp }}/security-tags-report.md
+        run: |
+          set -uo pipefail
+          title="Unintegrated upstream SECURITY release(s): ${TAGS}"
+          body_file="$(mktemp)"
+          {
+            printf 'Automated check from `.github/workflows/upstream-drift.yml` (`scripts/ci/check-upstream-security-tags.sh`).\n\n'
+            printf 'Upstream published security-relevant release tag(s) whose fix commits have no integration evidence in `main`.\n\n'
+            cat "${REPORT_FILE}"
+            printf '\nEvidence kinds: ancestor, `cherry picked from commit` (use `git cherry-pick -x`), patch-id, ack, subject (weakest).\n'
+            printf 'If a listed commit is genuinely not applicable, add it to `.github/upstream-security-acks.txt` with a reason.\n\n'
+            printf '_Refreshed in place each run; closes when you close it, reopens as a new issue if still unintegrated._\n'
+          } > "${body_file}"
+          gh label create security --description "Security-relevant" --color B60205 2>/dev/null || true
+          existing="$(gh issue list --state open --search 'in:title "Unintegrated upstream SECURITY"' \
+            --json number -q '.[0].number' 2>/dev/null || true)"
+          if [ -n "${existing}" ]; then
+            gh issue edit "${existing}" --title "${title}" --body-file "${body_file}" --add-label security \
+              || echo "::warning::could not update issue #${existing}"
+          else
+            url="$(gh issue create --title "${title}" --body-file "${body_file}")" \
+              && { gh issue edit "${url##*/}" --add-label security || echo "::warning::label attach failed for ${url}"; } \
+              || echo "::warning::could not create security tag issue"
           fi

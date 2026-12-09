@@ -101,7 +101,7 @@ defmodule Plausible.MixProject do
       {:locus, "~> 2.3"},
       {:gen_cycle, "~> 1.0.4"},
       {:hackney, "~> 4.8", override: true},
-      {:idna, "~> 7.1", override: true},
+      {:idna, "~> 8.0", override: true},
       {:httpoison, "~> 3.0", override: true},
       {:jason, "~> 1.3"},
       {:location, git: "https://github.com/plausible/location.git"},

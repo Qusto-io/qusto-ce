@@ -6,7 +6,8 @@
 #
 # Inputs (env):
 #   UPSTREAM_TAG_REF   ref namespace holding upstream tags   (default refs/upstream-tags)
-#   FLOOR_TAG          last tag known to be fully integrated (default v3.2.0);
+#   FLOOR_TAG          last tag known to be fully integrated (default: read from
+#                      "floor_tag:" in docs/UPSTREAM_INTEGRATION_STATE.md, else v3.2.0);
 #                      only stable tags newer than this are examined
 #   INTEGRATED_REF     integrated_upstream_tip commit        (default: read from
 #                      docs/UPSTREAM_INTEGRATION_STATE.md)
@@ -28,7 +29,11 @@
 set -uo pipefail
 
 TAG_REF="${UPSTREAM_TAG_REF:-refs/upstream-tags}"
-FLOOR="${FLOOR_TAG:-v3.2.0}"
+FLOOR="${FLOOR_TAG:-}"
+if [ -z "${FLOOR}" ] && [ -f docs/UPSTREAM_INTEGRATION_STATE.md ]; then
+  FLOOR="$(sed -n 's/^floor_tag: //p' docs/UPSTREAM_INTEGRATION_STATE.md | head -1)"
+fi
+FLOOR="${FLOOR:-v3.2.0}"
 MAIN_REF="${MAIN_REF:-HEAD}"
 REPO_UP="${GH_REPO_UPSTREAM:-plausible/analytics}"
 REPORT="${REPORT_FILE:-security-tags-report.md}"

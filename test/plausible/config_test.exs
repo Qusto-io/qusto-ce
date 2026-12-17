@@ -724,6 +724,48 @@ defmodule Plausible.ConfigTest do
     end
   end
 
+  describe "published example keys in ce" do
+    defp ce_config(env) do
+      put_system_env_undo(env)
+      Config.Reader.read!("config/runtime.exs", env: :ce)
+    end
+
+    defp fixture_value(file, name) do
+      [_, value] = Regex.run(~r/^#{name}=(.+)$/m, File.read!(file))
+      String.trim(value, "\"")
+    end
+
+    test "rejects a published SECRET_KEY_BASE" do
+      for file <- ["config/.env.dev", ".env.example"] do
+        env = [{"SECRET_KEY_BASE", fixture_value(file, "SECRET_KEY_BASE")}]
+
+        assert_raise RuntimeError, ~r/SECRET_KEY_BASE is set to an example value/, fn ->
+          ce_config(env)
+        end
+      end
+    end
+
+    test "rejects a published TOTP_VAULT_KEY" do
+      for file <- ["config/.env.dev", "config/.env.test"] do
+        env = [
+          {"SECRET_KEY_BASE", String.duplicate("k", 64)},
+          {"TOTP_VAULT_KEY", fixture_value(file, "TOTP_VAULT_KEY")}
+        ]
+
+        assert_raise RuntimeError, ~r/TOTP_VAULT_KEY is set to an example value/, fn ->
+          ce_config(env)
+        end
+      end
+    end
+
+    test "keeps the operator's own SECRET_KEY_BASE" do
+      key = String.duplicate("k", 64)
+      config = ce_config([{"SECRET_KEY_BASE", key}, {"TOTP_VAULT_KEY", nil}])
+
+      assert get_in(config, [:plausible, PlausibleWeb.Endpoint, :secret_key_base]) == key
+    end
+  end
+
   defp runtime_config(env) do
     put_system_env_undo(env)
     Config.Reader.read!("config/runtime.exs", env: :prod)

@@ -14,12 +14,6 @@ if config_env() == :ce_test do
   Envy.load(["config/.env.test"])
 end
 
-# Load .env.dev for local CE development (SECRET_KEY_BASE, BASE_URL, etc.)
-if config_env() == :ce do
-  env_dev = Path.join(__DIR__, ".env.dev")
-  if File.exists?(env_dev), do: Envy.load([env_dev])
-end
-
 if config_env() in [:e2e_test, :ce_e2e] do
   Envy.load(["config/.env.e2e_test"])
 end
@@ -95,6 +89,33 @@ case secret_key_base do
 
   _ ->
     nil
+end
+
+# Keys published in this repository for development and tests. Anyone can read
+# them, so a self-hosted instance must not run with them. Stored as SHA-256.
+if config_env() == :ce do
+  public_key_hashes = [
+    # SECRET_KEY_BASE in config/.env.dev
+    "528c6e93cb9c16d288fe6fa6847ca6960efa6c0e641952b443e080336b61fe12",
+    # SECRET_KEY_BASE in .env.example
+    "ade82e7d5b3e13385c330606657d8e3b0100e41e2b7e3b0ef0fcd9b1b1bec519",
+    # TOTP_VAULT_KEY in config/.env.dev
+    "ef29a224ebd382a8c595f33d4f53ca7e8d13cbcfeb393b28a5fe37c370645775",
+    # TOTP_VAULT_KEY in config/.env.test
+    "6e9c1930d14235ddb0eb0ffb88bbcca433e6d57ad8a72cec2fac190564b349c9"
+  ]
+
+  for name <- ["SECRET_KEY_BASE", "TOTP_VAULT_KEY"],
+      value = get_var_from_path_or_env(config_dir, name),
+      Base.encode16(:crypto.hash(:sha256, value), case: :lower) in public_key_hashes do
+    raise """
+    #{name} is set to an example value published in the Qusto CE repository.
+    Generate your own: `openssl rand -base64 48` for SECRET_KEY_BASE,
+    `openssl rand -base64 32` for TOTP_VAULT_KEY.
+    Changing these on an existing instance signs users out and can invalidate
+    two-factor enrolments.
+    """
+  end
 end
 
 super_admin_user_ids =

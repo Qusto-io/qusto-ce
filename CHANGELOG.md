@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Upgrade notes
+
+- **Action may be needed (2026-12-17):** a self-hosted instance no longer starts if `SECRET_KEY_BASE` or `TOTP_VAULT_KEY` is an example value published in this repository (from `config/.env.dev`, `config/.env.test` or `.env.example`). Generate your own with `openssl rand -base64 48` for `SECRET_KEY_BASE` and `openssl rand -base64 32` for `TOTP_VAULT_KEY`. Changing these keys signs users out and can invalidate two-factor enrolments.
+- A `MIX_ENV=ce` run no longer loads `config/.env.dev`, which overwrote variables you had set. If you run from source and relied on that file, set the variables in your environment.
+
 ### Added
 
 - Annotations feature
